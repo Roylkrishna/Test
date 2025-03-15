@@ -25,10 +25,10 @@
       };
     },
     mounted() {
-      this.fetchSubjects();
+      this.fetchsummary();
     },
     methods: {
-      async fetchSubjects() {
+      async fetchsummary() {
         try {
           const response = await fetch("http://127.0.0.1:5000/admin/summary");
           if (!response.ok) {

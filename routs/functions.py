@@ -47,11 +47,12 @@ def del_sub(s_id):
     for c in s.chapters:
         del_chap(c.c_id)
     db.session.delete(s)
-    return "Subject DELETED Successfult",201
+    db.session.commit()
+    return "Subject DELETED Successfult",204
 
 def get_subs():
     subs=Subject.query.all()
-    sub_list=[{'sub_id':s.s_id,'sub_name':s.s_name,'description':s.s_desc} for s in subs]
+    sub_list=[{'sub_id':s.s_id,'sub_name':s.s_name,'description':s.s_desc, 'chaps':len(s.chapters), } for s in subs]
     return jsonify(sub_list),200
 
 def chapters(s_id):

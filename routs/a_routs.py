@@ -9,19 +9,19 @@ admin_bp=Blueprint('admin',__name__)
 
 #____________________Login__________________________
 
-# @admin_bp.route("/login",methods=["POST"])
-# def login():
-#     data=request.get_json()
-#     if data["username"]=="Dev" and data['password']=="1234":
-#         token=create_access_token(identity={"username":"Dev","role":"admin"})
-#         return jsonify(access_token=token),200
-#     return jsonify({"error":"Invalid Credentials"}),401
+@admin_bp.route("/login",methods=["POST"])
+def login():
+    data=request.get_json()
+    if data["username"]=="Dev" and data['password']=="1234":
+        #token=create_access_token(identity={"username":"Dev","role":"admin"})
+        return jsonify({"message":"Login Successful"}),200
+    return jsonify({"error":"Invalid Credentials"}),401
 #__________________Subject__________________________
     
     #______________Creating new Subject____________
 
 @admin_bp.route("/create_sub",methods=["POST"])
-@role_required("admin")
+#@role_required("admin")
 def create_subject():
     sub=request.get_json()
     if not sub or 's_name' not in sub or 's_desc' not in sub:
@@ -40,12 +40,14 @@ def create_subject():
 def edit_sub(s_id):
     sub=request.get_json()
     s=Subject.query.get(s_id)
+    if not s:
+        return jsonify({"error":"Subject not Found"}), 404
     if not sub:
-        return '', 400
+        return jsonify({"error":"Subject not Found"}), 404
     s.s_name=sub.get('s_name',s.s_name)
-    s.s_desc=sub.ge('s_desc',s.s_desc)
+    s.s_desc=sub.get('s_desc',s.s_desc)
     db.session.commit()
-    return '',201
+    return '',200
 
 
 #________________Getting all Data for Admin Summary__________________
@@ -62,15 +64,19 @@ def summary():
         "questions":len(questions),"scores":len(scores)
     }
     return jsonify(data),200
-#___________________________admin home______________________________
-# @admin_bp.route("/home")
-# def home():
-#     users=User.query.all()
+
 
     #________________________Getting All Subjects________
 @admin_bp.route("/subjects",methods=['GET'])
 def subjects():
     return get_subs()
+
+    #_____________________Getting Subject from subject ID______________
+@admin_bp.route("/<int:s_id>/subject", methods=["GET"])
+def get_subject(s_id):
+    sub=Subject.query.get(s_id)
+    return jsonify({"s_id":sub.s_id,"s_name":sub.s_name,"s_desc":sub.s_desc})
+
 
     #__________________Deleting Subject_______________________
 @admin_bp.route("/<int:s_id>/delete_subject",methods=["DELETE"])
@@ -174,6 +180,8 @@ def edit_quiz(q_id):
 def all_quizzes():
     quizzes=Quiz.query.all()
     q_list=[{
+        'q_sub':q.q_sub,
+        'ques':len(q.questions),
         'q_id':q.q_id,
         'q_date': q.q_date.isoformat() if q.q_date else None,  # Convert to ISO format
         'q_time': q.q_time,

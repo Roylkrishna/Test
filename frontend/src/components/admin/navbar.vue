@@ -7,9 +7,10 @@
     </button>
     <div class="collapse navbar-collapse" id="navbarNavAltMarkup">
       <div class="navbar-nav" >
-        <a class="nav-link active" aria-current="page" href="/admin/users">Manage Users</a>
-        <a class="nav-link active" aria-current="page" href="admin/quizzes">Manage Quizzes</a>
-        <a class="nav-link active" aria-current="page" href="/admin/Subjects">Manage Subjects</a>
+        <a class="nav-link active" aria-current="page" href="/admin/home">Subjects</a>
+        <a class="nav-link active" aria-current="page" href="/admin/quizzes">Quizzes</a>
+        <!-- <a class="nav-link active" aria-current="page" href="/admin/questions">Manage Subjects</a> -->
+        <a class="nav-link active" aria-current="page" href="/admin/summary">Summary</a>
         
       </div>
     </div>

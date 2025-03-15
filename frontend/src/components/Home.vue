@@ -61,7 +61,23 @@
 <script>
 export default {
     name:"home",
-}
+    data(){
+      return{subjects:[]};
+    },
+    mounted(){this.fetchsubjects();},
+    methods:{
+      async fetchsubjects(){
+        try{
+          const response=await fetch("http://127.0.0.1:5000/admin/subjects");
+          if (!response.ok){throw new error("Failed to fetch Subjects");}
+          this.subjects=await response.json()
+        } catch (error){
+          console.error("Error in fetching Subjects", error)
+        }
+      },
+
+    },
+  };
 </script>
 
 <style>
