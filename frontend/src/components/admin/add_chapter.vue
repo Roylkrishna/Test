@@ -79,7 +79,7 @@
           if (!response.ok) throw new Error(`Error: ${response.statusText}`);
   
           alert("Chapter added successfully!");
-          this.chapter = { c_name: "", c_desc: "", c_sub_id: "" }; // Reset form
+          this.$router.push(`/admin/${this.chapter.c_sub_id}/sub_chapters`)
         } catch (error) {
           console.error("Failed to add chapter:", error);
           alert("Failed to add chapter.");

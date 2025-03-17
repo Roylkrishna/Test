@@ -12,7 +12,7 @@
   <div class="card text-center" v-for="(sub,index) in subjects" :key="index" >
   <div class="card-header"></div>
   <div class="card-body">
-    <router-link :to="'/admin/'+sub.sub_id+'/chapters'"> <h1 class="card-title">{{ sub.sub_name }}</h1></router-link>
+    <router-link :to="'/admin/'+sub.sub_id+'/sub_chapters'"> <h1 class="card-title">{{ sub.sub_name }}</h1></router-link>
     <p class="card-text">Total no. of Chapters: {{ sub.chaps }}</p>
     <router-link :to="'/admin/'+sub.sub_id+'/edit_subject'" class="btn btn-primary btn1">Edit Subject</router-link>
     <!-- <a href="/admin/edit_subject" class="btn btn-primary btn1">Edit Subject</a> <nbsp></nbsp><nbsp></nbsp> -->

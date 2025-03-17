@@ -12,7 +12,11 @@ app.config["SQLALCHEMY_DATABASE_URI"]="sqlite:///db.sqlite3"
 db.init_app(app)
 app.config["JWT_SECRET_KEY"]="1234"
 jwt=JWTManager(app)
-app.app_context().push()
+
+with app.app_context():
+    db.create_all()
+    Admin.create_admin()
+
 app.register_blueprint(admin_bp,url_prefix='/admin')
 app.register_blueprint(user_bp,url_prefix='/user')
 

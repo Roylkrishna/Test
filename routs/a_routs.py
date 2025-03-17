@@ -12,7 +12,8 @@ admin_bp=Blueprint('admin',__name__)
 @admin_bp.route("/login",methods=["POST"])
 def login():
     data=request.get_json()
-    if data["username"]=="Dev" and data['password']=="1234":
+    ad=Admin.query.get(1)
+    if data["username"]==ad.name and data['password']==ad.password:
         #token=create_access_token(identity={"username":"Dev","role":"admin"})
         return jsonify({"message":"Login Successful"}),200
     return jsonify({"error":"Invalid Credentials"}),401
@@ -109,9 +110,20 @@ def edit_chapter(c_id):
         return '', 400
     ch.c_name=c.get('c_name',ch.c_name)
     ch.c_desc=c.get('c_desc',ch.c_desc)
+    ch.c_sub_id=c.get('c_sub_id',ch.c_sub_id)
     db.session.commit()
     return '',201
-
+    #__________________Getting Chapter by Chapetr id____________________
+@admin_bp.route("/<int:c_id>/chapter",methods=["GET"])
+def chapter(c_id):
+    c=Chapter.query.get(c_id)
+    chapter={
+        'c_id':c.c_id,
+        'c_name':c.c_name,
+        'c_desc':c.c_desc,
+        'c_sub':{'s_id':c.c_sub.s_id,'s_name':c.c_sub.s_name,'s_desc':c.c_sub.s_desc} if c.c_sub else None
+    }
+    return jsonify(chapter),200  
     #_______________Getting Chapters____________________
 @admin_bp.route("/all_chaps",methods=["GET"])
 def all_chaps():
@@ -148,12 +160,13 @@ def add_quiz(c_id):
     yy=int(d['yy'])
     mm=int(d['mm'])
     dd=int(d['dd'])
+    q_name=q['q_name']
     q_date=date(yy,mm,dd)
     q_time=int(q['q_time'])
     q_level=q['q_level']
-    c=Chapter.query.get(c_id)
+    c=Chapter.query.get(c_id) 
     q_sub_id=c.c_sub_id
-    quiz1=Quiz(q_chap_id=q_chap_id,q_date=q_date,q_time=q_time,q_sub_id=q_sub_id,q_level=q_level)
+    quiz1=Quiz(q_name=q_name,q_chap_id=q_chap_id,q_date=q_date,q_time=q_time,q_sub_id=q_sub_id,q_level=q_level)
     db.session.add(quiz1)
     db.session.commit()
     return '',201
@@ -166,6 +179,7 @@ def edit_quiz(q_id):
     q=request.get_json()
     if not q:
         return '',400
+    qu.q_name=q.get('q_name',qu.q_name)
     qu.q_chap_id=q.get('c_id',qu.q_chap_id)
     qu.q_time=q.get('q_time',qu.q_time)
     qu.q_level=q.get('q_level',qu.q_level)
@@ -175,17 +189,30 @@ def edit_quiz(q_id):
     return '',201
 
 
+    #________________ Getting Quiz by Quiz ID______________
+@admin_bp.route("/<int:q_id>/quiz")
+def quiz_by_id(q_id):
+    q=Quiz.query.get(q_id)
+    q_name=q.q_name
+    q_date=q.q_date
+    q_time=q.q_time
+    q_chap_id=q.q_chap_id
+    q_sub_id=q.q_sub_id
+    q_level=q.q_level
+    quiz={"q_name":q_name,"q_date":q_date,"q_time":q_time,"q_chap_id":q_chap_id,"q_sub_id":q_sub_id,"q_level":q_level}
+    return jsonify(quiz),200
     #________________________Getting All Quizzes___________________
 @admin_bp.route("/all_quizzes",methods=["GET"])
 def all_quizzes():
     quizzes=Quiz.query.all()
     q_list=[{
-        'q_sub':q.q_sub,
-        'ques':len(q.questions),
+        'q_name':q.q_name,
+        'q_sub_id':q.q_sub_id,
+        'questions':len(q.questions),
         'q_id':q.q_id,
         'q_date': q.q_date.isoformat() if q.q_date else None,  # Convert to ISO format
         'q_time': q.q_time,
-        'q_sub':{'s_id':q.q_subs.s_id,'s_name':q.q_subs.s_name,'s_desc':q.q_subs.s_desc} if q.q_subs else None,
+        'q_chapter':{'c_id':q.q_chap_id,'c_name':q.q_chap.c_name,'c_desc':q.q_chap.c_desc} if q.q_chap else None,
         'q_level':q.q_level
     } for q in quizzes]
     return jsonify(q_list),200
@@ -202,7 +229,7 @@ def delete_quiz(q_id):
 
 #_____________________________ Question_____________________________
 
-    # ______________________Getting All Questions____________________
+    # ______________________Getting All Questions by quiz ID____________________
 @admin_bp.route("/<int:quiz_id>/quiz_questions", methods=["GET"])
 def all_questions(quiz_id):
     quiz=Quiz.query.get(quiz_id)
@@ -221,6 +248,24 @@ def all_questions(quiz_id):
         } 
     for q in questions]
     return jsonify(q_list),200
+
+    #________________Getting Question by Question ID______________
+@admin_bp.route("/<int:question_id>/questions", methods=["GET"])
+def questions(question_id):
+    q=Question.query.get(question_id)
+    if not q:
+        return "Questiob not found", 404
+    ques={
+    'question_id':q.qu_id,
+    'stat':q.qu_stat,
+    'op1':q.qu_op_1,
+    'op2':q.qu_op_2,
+    'op3':q.qu_op_3,
+    'op4':q.qu_op_4,
+    'r_op':q.qu_right_op
+        } 
+    return jsonify(ques),200
+
     #____________________Adding Question___________________
     
 @admin_bp.route("/<int:q_id>/add_question",methods=["POST"])

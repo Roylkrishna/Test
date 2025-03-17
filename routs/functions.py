@@ -9,7 +9,7 @@ def del_sub(s_id):
         return '',404
     db.session.delete(s)
     db.session.commit()
-    return '', 201
+    return '', 204
 
 
 def del_chap(c_id):
@@ -20,7 +20,7 @@ def del_chap(c_id):
         del_quiz(q.q_id)
     db.session.delete(c)
     db.session.commit()
-    return "Chapter Deleted Successfuly", 201
+    return "Chapter Deleted Successfuly", 204
 
 def del_quiz(q_id):
     quiz=Quiz.query.get(q_id)
@@ -30,7 +30,7 @@ def del_quiz(q_id):
         db.session.delete(q)
     db.session.delete(quiz)
     db.session.commit()
-    return '',201
+    return '',204
 
 def del_question(q_id):
     q=Question.query.get(q_id)
@@ -38,7 +38,7 @@ def del_question(q_id):
         return '', 404
     db.session.delete(q)
     db.session.commit()
-    return '', 201
+    return '', 204
 
 def del_sub(s_id):
     s=Subject.query.get(s_id)
@@ -59,6 +59,7 @@ def chapters(s_id):
     s=Subject.query.get(s_id)
     chaps=s.chapters
     c_list=[{
+        'c_qs':len(c.quizzes),
         'c_id':c.c_id,
         'c_name':c.c_name,
         'c_desc':c.c_desc,
@@ -70,10 +71,13 @@ def quizzes(c_id):
     c=Chapter.query.get(c_id)
     qs=c.quizzes
     q_list=[{
+        'q_name':q.q_name,
+        'q_sub_id':q.q_sub_id,
+        'questions':len(q.questions),
         'q_id':q.q_id,
         'q_date': q.q_date.isoformat() if q.q_date else None,  # Convert to ISO format
         'q_time': q.q_time,
-        'q_sub':{'s_id':q.q_subs.s_id,'s_name':q.q_subs.s_name,'s_desc':q.q_subs.s_desc} if q.q_subs else None,
+        'q_chapter':{'c_id':q.q_chap_id,'c_name':q.q_chap.c_name,'c_desc':q.q_chap.c_desc} if q.q_chap else None,
         'q_level':q.q_level
     } for q in qs]
     return jsonify(q_list),200

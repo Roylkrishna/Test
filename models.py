@@ -2,6 +2,16 @@ from flask_sqlalchemy import SQLAlchemy # type: ignore
 from datetime import date
 db=SQLAlchemy()
 
+class Admin(db.Model):
+    id=db.Column(db.Integer, primary_key=True)
+    name=db.Column(db.String(),nullable=False)
+    password=db.Column(db.String(),nullable=False)
+    
+    def create_admin():
+        a=Admin(name="Dev",password="1234")
+        db.session.add(a)
+        db.session.commit()
+
 class User(db.Model):
     u_id=db.Column(db.Integer(),primary_key=True)
     u_name=db.Column(db.String(50),nullable=False)
@@ -24,6 +34,7 @@ class Chapter(db.Model):
 
 class Quiz(db.Model):
     q_id=db.Column(db.Integer(),primary_key=True)
+    q_name=db.Column(db.String(),nullable=False)
     q_chap_id=db.Column(db.Integer(),db.ForeignKey('chapter.c_id'))
     q_date=db.Column(db.Date(),nullable=False)
     q_time=db.Column(db.Integer(),nullable=False)
