@@ -13,6 +13,7 @@
   <div class="card-header"></div>
   <div class="card-body">
     <router-link :to="'/admin/'+chap.c_id+'/chap_quizzes'"><h1 class="card-title">{{ chap.c_name }}</h1></router-link>
+    <h5><b>Description :</b> {{ chap.c_desc }}</h5>
     <p class="card-text">Total no. of Quizzes: {{ chap.c_qs }}</p>
     <router-link :to="'/admin/'+chap.c_id+'/edit_chapter'" class="btn btn-primary btn1">Edit Chapter</router-link>
     <button @click="deletechapter(chap.c_id)" class="btn btn-danger">Delete Chapter</button>

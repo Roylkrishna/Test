@@ -78,11 +78,8 @@ export default {
     },
 
     async createQuiz() {
-      console.log("Quiz name ",this.quiz.q_name)
-      if (!this.quiz.q_name){
-        console.log("Quiz name is required");
-      }
       const dateString = this.quiz.q_date;
+      console.log(this.quiz.q_date);
       const dateParts = dateString.split("-");
       const formattedDate = {
         yy: dateParts[0],
@@ -113,7 +110,7 @@ export default {
         if (!response.ok) throw new Error(`Error: ${response.statusText}`);
 
         alert("Quiz created successfully!");
-        this.quiz = { q_date: "", q_time: "", q_chap_id: "", q_level: "" };
+        this.$router.push(`/admin/${this.selected_chapter.c_id}/chap_quizzes`)
       } catch (error) {
         console.error("Failed to create quiz:", error);
         alert("Failed to create quiz.");

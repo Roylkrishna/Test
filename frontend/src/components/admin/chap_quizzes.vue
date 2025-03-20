@@ -12,12 +12,13 @@
   <div class="card text-center" v-for="(quiz,index) in quizzes" :key="index" >
   <div class="card-header"></div>
   <div class="card-body">
-    <h1 class="card-title">{{ quiz.q_name }}</h1>
+    <router-link :to="'/admin/'+quiz.q_id+'/view_quiz'"><h1 class="card-title">{{ quiz.q_name }}</h1></router-link>
     <p class="card-text">Chapter: <b>{{ quiz.q_chapter.c_name }}</b> | Subject : <b> {{ this.subject.s_name }}</b></p>
     <p class="card-text">Time : <b>{{ quiz.q_time }} min</b> | Created on <b>{{ quiz.q_date }}</b>  Total no. of Questions: {{ quiz.questions }} </p>
     <h4>Level : {{ quiz.q_level }}</h4>
     <div :style="{marginBottom:'30px'}">
     <router-link :to="'/admin/'+quiz.q_id+'/edit_quiz'"><button class="btn btn-info">Edit About Quiz </button></router-link>
+    <router-link :to="'/admin/'+quiz.q_id+'/view_quiz'"><button class="btn btn-dark">Edit Quiz</button></router-link>
     <button @click="deleteQuiz(quiz.q_id)" class="btn btn-danger" >Delete Quiz</button>
     </div>
   </div><hr>

@@ -1,6 +1,14 @@
 <template>
     <AdminNavbar />
-    <h1>Add a Question</h1>
+    <h4>Add a Question </h4>
+    <div>
+      <h5>
+        Quiz Name : {{ quiz.q_name }} | Chapter Name : {{ chapter.c_name }}
+      </h5>
+    </div>
+    <div>
+      <!-- <h6>Subject Name : {{ chapter.c_sub.s_name }}</h6> -->
+    </div>
   
     <div class="form">
       <form @submit.prevent="addQuestion">
@@ -31,7 +39,7 @@
         <div class="mb-3">
           <label for="op4" class="form-label">Right Option</label>
           <select name="r_op" id="r_op" v-model="question.r_op" class="form-control" required>
-            <option v-for="i in [1,2,3,4]" :key="i" value="i">{{ i }}</option>
+            <option v-for="i in [1,2,3,4]" :key="i" :value="i">{{ i }}</option>
           </select>
         </div>
   
@@ -60,12 +68,30 @@
             op3:'',
             op4:'',
             r_op:''
-        }
+        },
+        chapter:{},
+        quiz:{}
       };
     },
+    mounted(){this.fetchChapter();},
 
     methods: {
-      
+      // fetchchapter
+      async fetchChapter() {
+        const q_id = this.$route.params.q_id;
+        try {
+          const quiz_response = await fetch(`http://127.0.0.1:5000/admin/${q_id}/quiz`);
+          if (!quiz_response.ok) throw new Error("Failed to fetch quiz");
+          this.quiz = await quiz_response.json();
+          const chapter_response=await fetch(`http://127.0.0.1:5000/admin/${this.quiz.q_chap_id}/chapter`)
+          if (!chapter_response.ok) throw new Error("Failed to fetch Chapter");
+          this.chapter = await chapter_response.json();
+        } catch (error) {
+          console.error("Error fetching quiz or chapter:", error);
+        }
+      },
+
+      // addQuestion
       async addQuestion(){
         const q_id=this.$route.params.q_id;
         try {

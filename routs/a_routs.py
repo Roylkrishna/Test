@@ -180,7 +180,7 @@ def edit_quiz(q_id):
     if not q:
         return '',400
     qu.q_name=q.get('q_name',qu.q_name)
-    qu.q_chap_id=q.get('c_id',qu.q_chap_id)
+    qu.q_chap_id=q.get('q_chap_id',qu.q_chap_id)
     qu.q_time=q.get('q_time',qu.q_time)
     qu.q_level=q.get('q_level',qu.q_level)
     #c=Chapter.query.get(c_id)
@@ -193,24 +193,33 @@ def edit_quiz(q_id):
 @admin_bp.route("/<int:q_id>/quiz")
 def quiz_by_id(q_id):
     q=Quiz.query.get(q_id)
+    if q.questions:
+        questions=len(q.questions)
+    else:
+        questions=0
+    q_id=q.q_id
     q_name=q.q_name
-    q_date=q.q_date
+    q_date=q.q_date.isoformat()
     q_time=q.q_time
     q_chap_id=q.q_chap_id
     q_sub_id=q.q_sub_id
     q_level=q.q_level
-    quiz={"q_name":q_name,"q_date":q_date,"q_time":q_time,"q_chap_id":q_chap_id,"q_sub_id":q_sub_id,"q_level":q_level}
+    quiz={"q_id":q_id,"questions":questions,"q_name":q_name,"q_date":q_date,"q_time":q_time,"q_chap_id":q_chap_id,"q_sub_id":q_sub_id,"q_level":q_level}
     return jsonify(quiz),200
     #________________________Getting All Quizzes___________________
 @admin_bp.route("/all_quizzes",methods=["GET"])
 def all_quizzes():
     quizzes=Quiz.query.all()
+    def sub(s_id):
+        s=Subject.query.get(s_id)
+        return str(s.s_name)
     q_list=[{
         'q_name':q.q_name,
         'q_sub_id':q.q_sub_id,
+        'q_sub':sub(q.q_sub_id),
         'questions':len(q.questions),
         'q_id':q.q_id,
-        'q_date': q.q_date.isoformat() if q.q_date else None,  # Convert to ISO format
+        'q_date': q.q_date.isoformat() if q.q_date else None, 
         'q_time': q.q_time,
         'q_chapter':{'c_id':q.q_chap_id,'c_name':q.q_chap.c_name,'c_desc':q.q_chap.c_desc} if q.q_chap else None,
         'q_level':q.q_level
@@ -235,7 +244,10 @@ def all_questions(quiz_id):
     quiz=Quiz.query.get(quiz_id)
     if not quiz:
         return "Quiz not found", 404
-    questions=quiz.questions
+    if quiz.questions:
+        questions=quiz.questions
+    else:
+        questions=[]
     q_list=[
         {
     'question_id':q.qu_id,
@@ -250,7 +262,7 @@ def all_questions(quiz_id):
     return jsonify(q_list),200
 
     #________________Getting Question by Question ID______________
-@admin_bp.route("/<int:question_id>/questions", methods=["GET"])
+@admin_bp.route("/<int:question_id>/question", methods=["GET"])
 def questions(question_id):
     q=Question.query.get(question_id)
     if not q:
@@ -290,14 +302,14 @@ def add_question(q_id):
 @admin_bp.route("/<int:ques_id>/edit_question",methods=["PUT"])
 def edit_question(ques_id):
     qus=request.get_json()
-    if not qus or 'qu_stat' not in qus or 'op1' not in qus or 'op2' not in qus or 'op3' not in qus or 'op4' not in qus or 'r_op' not in qus:
+    if not qus or 'stat' not in qus or 'op1' not in qus or 'op2' not in qus or 'op3' not in qus or 'op4' not in qus or 'r_op' not in qus:
         return '',400
     ques=Question.query.get(ques_id)
-    ques.qu_stat=qus.get('qu_stat',ques.qu_stat)
+    ques.qu_stat=qus.get('stat',ques.qu_stat)
     ques.qu_op_1=qus.get('op1',ques.qu_op_1)
-    ques.qu_op_1=qus.get('op1',ques.qu_op_2)
-    ques.qu_op_1=qus.get('op1',ques.qu_op_3)
-    ques.qu_op_1=qus.get('op1',ques.qu_op_4)
+    ques.qu_op_1=qus.get('op2',ques.qu_op_2)
+    ques.qu_op_1=qus.get('op3',ques.qu_op_3)
+    ques.qu_op_1=qus.get('op4',ques.qu_op_4)
     ques.qu_right_op=qus.get('r_op',ques.qu_right_op)
     db.session.commit()
     return '', 201

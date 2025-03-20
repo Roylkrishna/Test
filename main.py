@@ -3,7 +3,7 @@ from models import *
 from flask_jwt_extended import JWTManager #type:ignore
 from routs.a_routs import admin_bp
 from routs.u_routs import user_bp
-from flask_cors import CORS 
+from flask_cors import CORS #type:ignore
 
 
 app=Flask(__name__)

@@ -17,12 +17,10 @@
         <label for="q_time" class="form-label">Quiz Duration (Minutes)</label>
         <input type="number" v-model="quiz.q_time" class="form-control" id="q_time" placeholder="Enter duration in minutes" required />
       </div>
-
-      <!-- Subject selection is not needed because subject is determined from the chapter -->
       <div class="mb-3">
         <label for="q_chap_id" class="form-label">Select Chapter</label>
         <select v-model="selected_chapter" class="form-control" id="q_chap_id" required>
-          <option disabled value="">-- Select Chapter --</option>
+          <option disabled value="">{{old_chapter.c_name}} </option>
           <option v-for="chapter in chapters" :key="chapter.c_id" :value="chapter"> {{ chapter.c_name }} | ( {{ chapter.c_sub.s_name }} ) </option>
         </select>
       </div>
@@ -54,15 +52,17 @@ export default {
   data() {
     return {
       quiz: {
-        q_name:"",
-        q_date: "",
-        q_time: "",
-        q_chap_id: "",
-        q_sub_id:"",
-        q_level: "",
+        q_id:'',
+        q_name:'',
+        q_date: '',
+        q_time: '',
+        q_chap_id: '',
+        q_sub_id:'',
+        q_level: '',
       },
       chapters: [],
-      selected_chapter:"",
+      selected_chapter:'',
+      old_chapter:''
     };
   },
   mounted() {
@@ -94,11 +94,14 @@ export default {
     },
     async fetchChapter(c_id){
       const response = await fetch(`http://127.0.0.1:5000/admin/${c_id}/chapter`);
-      this.selected_chapter = await response.json();
+      this.old_chapter = await response.json();
     },
 
     // editQuiz
     async editQuiz() {
+      console.log(this.old_chapter.c_id);
+      console.log(this.selected_chapter.c_id);
+
       const q = {
         q_name:this.quiz.q_name,
         q_time: this.quiz.q_time,
@@ -108,21 +111,17 @@ export default {
       };
 
       try {
-        const response = await fetch(
-          `http://127.0.0.1:5000/admin/${this.selected_chapter.c_id}/edit_quiz`,
+        const response = await fetch(`http://127.0.0.1:5000/admin/${this.quiz.q_id}/edit_quiz`,
           {
             method: "PUT",
-            headers: {
-              "Content-Type": "application/json",
-            },
+            headers: {"Content-Type": "application/json",},
             body: JSON.stringify(q),
-          }
-        );
+      });
 
         if (!response.ok) throw new Error(`Error: ${response.statusText}`);
 
         alert("Quiz Edited successfully!");
-        this.$router.push("/admin/quizzes");
+        this.$router.push(`/admin/${this.selected_chapter.c_id}/chap_quizzes`);
       } catch (error) {
         console.error("Failed to Edit quiz:", error);
         alert("Failed to Edit quiz.");
