@@ -82,6 +82,23 @@ def quizzes(c_id):
     } for q in qs]
     return jsonify(q_list),200
 
+
+def quiz_by_id(q_id):
+    q = Quiz.query.get(q_id)
+    if not q:  # Handle missing quiz
+        return None
+
+    return {
+        "q_id": q.q_id,
+        "q_name": q.q_name,
+        "q_date": q.q_date.isoformat(),
+        "q_time": q.q_time,
+        "q_chap_id": q.q_chap_id,
+        "q_sub_id": q.q_sub_id,
+        "q_level": q.q_level,
+        "questions": len(q.questions) if q.questions else 0
+    }
+
 def role_required(role):
     def wrapper(fn):
         @jwt_required()

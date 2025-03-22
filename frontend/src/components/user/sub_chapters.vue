@@ -5,7 +5,7 @@
   <div class="card text-center" v-for="(chap,index) in chapters" :key="index" >
   <div class="card-header"></div>
   <div class="card-body">
-    <router-link :to="'/user/'+chap.c_id+'/user_chap_quizzes'"><h1 class="card-title">{{ chap.c_name }}</h1></router-link>
+    <router-link :to="'/user/'+this.u_id+'/'+chap.c_id+'/user_chap_quizzes'"><h1 class="card-title">{{ chap.c_name }}</h1></router-link>
     <h5><b>Description :</b> {{ chap.c_desc }}</h5>
     <p class="card-text">Total no. of Quizzes: {{ chap.c_qs }}</p>
   </div><hr>
@@ -22,7 +22,7 @@ import AdminNavbar from './navbar.vue'
       AdminNavbar
     },
     data(){
-      return{chapters:[],subject:{}};
+      return{chapters:[],subject:{},u_id:this.$route.params.u_id};
     },
     mounted(){this.fetchchapters(),this.fetchsubject();},
 

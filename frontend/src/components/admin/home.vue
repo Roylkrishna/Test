@@ -1,5 +1,5 @@
 <template>
-    <AdminNavbar/>
+    <AdminNavbar page="home" @search="filterSubjects" />
     <hr>
     <div class="card text-center" >
   <div class="card-header"></div>
@@ -30,7 +30,7 @@
       AdminNavbar
     },
     data(){
-      return{subjects:[]};
+      return{subjects:[], filterSubjects:[]};
     },
     mounted(){this.fetchsubjects();},
 
@@ -43,6 +43,13 @@
         } catch (error){
           console.error("Error in fetching Subjects", error)
         }
+      },
+
+      filterSubjects(query) {
+      this.filteredSubjects = this.subjects.filter(sub =>
+        sub.sub_name.toLowerCase().includes(query.toLowerCase())
+      );
+      
       },
 
     

@@ -11,6 +11,12 @@
         <a class="nav-link active" aria-current="page" href="/admin/quizzes">Quizzes</a>
         <!-- <a class="nav-link active" aria-current="page" href="/admin/questions">Manage Subjects</a> -->
         <a class="nav-link active" aria-current="page" href="/admin/summary">Summary</a>
+
+        <div v-if="showSearch" class="search-container">
+          <input type="text" v-model="searchQuery"  @input="updateSearch"  placeholder="Search..." class="form-control"/>
+        </div>
+
+        <button class="btn btn-outline-danger" align="right" @click="logout">Logout</button>
         
       </div>
     </div>
@@ -20,13 +26,22 @@
   
 <script >
   export default {
+    props: { page: String, },
+    data() { return { searchQuery: ""}},
     name: "AdminNavbar",
     methods: {
       logout() {
-        // Clear token and redirect to login
         localStorage.removeItem("token");
-        this.$router.push("/login");
-      }
+        this.$router.push("/admin/login");
+      },
+      updateSearch() {
+      this.$emit("search", this.searchQuery);
+    },
+    },
+    computed: {
+    showSearch() {
+      return ["home", "quizzes"].includes(this.page);
+        },
     }
   };
   </script>

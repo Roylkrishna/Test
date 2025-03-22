@@ -1,27 +1,29 @@
 <template>
-  <AdminNavbar/>
+  <Navbar/>
   <hr> 
-<h1 align="center">All Subjects</h1> <hr>
-<div class="card text-center" v-for="(sub,index) in subjects" :key="index" >
-<div class="card-header"></div>
-<div class="card-body">
-  <router-link :to="'/user/'+sub.sub_id+'/sub_chapters'"> <h1 class="card-title">{{ sub.sub_name }}</h1></router-link>
+  <h1 align="center">All Subjects</h1> <hr>
+  <div class="card text-center" v-for="(sub,index) in subjects" :key="index" >
+  <div class="card-header"></div>
+  <div class="card-body">
+  <router-link :to="'/user/'+this.u_id+'/'+sub.sub_id+'/sub_chapters'"> <h1 class="card-title">{{ sub.sub_name }}</h1></router-link>
   <p class="card-text">Total no. of Chapters: {{ sub.chaps }}</p>
-  
-</div><hr>
-</div>
+  </div>
+  <hr>
+  </div>
   
 </template>
 
 <script>
-import AdminNavbar from './navbar.vue'
+import Navbar from './navbar.vue'
 export default {
   name:"user_home",
   components:{
-    AdminNavbar
+    Navbar
   },
   data(){
-    return{subjects:[]};
+    return{subjects:[],
+          u_id:this.$route.params.u_id
+    };
   },
   mounted(){this.fetchsubjects();},
 

@@ -14,6 +14,7 @@ import chap_quizzes from '@/components/admin/chap_quizzes.vue';
 import view_quiz from '@/components/admin/view_quiz.vue';
 import add_question from '@/components/admin/add_question.vue';
 import edit_question from '@/components/admin/edit_question.vue';
+import search_quizzes from '../components/admin/search_quizzes.vue';
 
 const admin_routes = [
     { path:'/admin/login', component:admin_login },
@@ -30,7 +31,8 @@ const admin_routes = [
     { path:'/admin/:c_id/chap_quizzes', component:chap_quizzes},
     { path: '/admin/:q_id/view_quiz', component:view_quiz},
     { path:'/admin/:q_id/add_question',component:add_question},
-    { path: '/admin/:quiz_id/:question_id/edit_question', component:edit_question}
+    { path: '/admin/:quiz_id/:question_id/edit_question', component:edit_question},
+    { path: '/admin/search_quizzes', component:search_quizzes}
 
 ];
 export default admin_routes;
